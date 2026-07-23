@@ -1,0 +1,75 @@
+{
+  "name": "outfit-app",
+  "productName": "Outfit Detector",
+  "version": "1.0.0",
+  "description": "Screen capture outfit detection and product recommendations using ML",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "dist": "electron-builder --mac --dir",
+    "dist:dmg": "electron-builder --mac"
+  },
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.100.1",
+    "@huggingface/transformers": "^4.2.0"
+  },
+  "devDependencies": {
+    "electron": "^31.0.0",
+    "electron-builder": "^24.13.3",
+    "onnxruntime-web": "^1.16.0"
+  },
+  "build": {
+    "appId": "com.outfitdetector.app",
+    "productName": "Outfit Detector",
+    "directories": {
+      "buildResources": "build",
+      "output": "dist"
+    },
+    "files": [
+      "main.js",
+      "preload.js",
+      "store.js",
+      "history.js",
+      "index.html",
+      "sidebar.html",
+      "settings.html",
+      "screen-capture.js",
+      "clothing-detector.js",
+      "local-detector.js",
+      "clothing-vocabulary.js",
+      "product-finder.js",
+      "serpapi-shopping.js",
+      "timezone-country.js",
+      "image-host.js",
+      "sidebar.js",
+      "settings.js",
+      "build/icon.png",
+      "models/**/*",
+      "!**/.cache",
+      "!**/.cache/**",
+      "!**/*.map",
+      "!**/onnxruntime-web/**/*.wasm",
+      "!**/onnxruntime-node/bin/napi-v6/win32/**",
+      "!**/onnxruntime-node/bin/napi-v6/linux/**"
+    ],
+    "asarUnpack": [
+      "node_modules/onnxruntime-node/**/*",
+      "node_modules/sharp/**/*",
+      "node_modules/@img/**/*"
+    ],
+    "mac": {
+      "category": "public.app-category.utilities",
+      "icon": "build/icon.png",
+      "target": [
+        {
+          "target": "dir",
+          "arch": [
+            "arm64"
+          ]
+        }
+      ]
+    }
+  }
+}

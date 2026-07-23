@@ -1,0 +1,336 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Outfit Detector Settings</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+      background: #f5f5f5;
+      color: #333;
+    }
+
+    .container {
+      max-width: 400px;
+      margin: 0 auto;
+      padding: 20px;
+    }
+
+    h1 {
+      font-size: 24px;
+      margin-bottom: 20px;
+      color: #667eea;
+    }
+
+    .settings-group {
+      background: white;
+      border-radius: 8px;
+      padding: 16px;
+      margin-bottom: 16px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+    }
+
+    .settings-group h2 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #667eea;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .setting-item {
+      margin-bottom: 16px;
+    }
+
+    .setting-item:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 13px;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: #333;
+    }
+
+    input[type="text"],
+    input[type="number"],
+    select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ddd;
+      border-radius: 4px;
+      font-size: 13px;
+      font-family: inherit;
+    }
+
+    input[type="text"]:focus,
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: #667eea;
+      box-shadow: 0 0 0 2px rgba(102, 126, 234, 0.1);
+    }
+
+    .input-hint {
+      font-size: 12px;
+      color: #999;
+      margin-top: 4px;
+    }
+
+    .button-group {
+      display: flex;
+      gap: 8px;
+      margin-top: 20px;
+    }
+
+    button {
+      flex: 1;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .btn-primary {
+      background: #667eea;
+      color: white;
+    }
+
+    .btn-primary:hover {
+      background: #5568d3;
+    }
+
+    .btn-secondary {
+      background: #eee;
+      color: #333;
+    }
+
+    .btn-secondary:hover {
+      background: #ddd;
+    }
+
+    .success-message {
+      background: #d4edda;
+      color: #155724;
+      padding: 10px;
+      border-radius: 4px;
+      margin-bottom: 16px;
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>⚙️ Settings</h1>
+
+    <div class="success-message" id="successMessage">
+      Settings saved successfully!
+    </div>
+
+    <div class="settings-group">
+      <h2>Hotkey</h2>
+      <div class="setting-item">
+        <label for="hotkey">Trigger Hotkey</label>
+        <input type="text" id="hotkey" placeholder="e.g., CommandOrControl+Alt+O">
+        <div class="input-hint">
+          Keyboard shortcut to activate outfit detection
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h2>Sidebar</h2>
+      <div class="setting-item">
+        <label for="sidebarWidth">Sidebar Width (px)</label>
+        <input type="number" id="sidebarWidth" min="300" max="800" value="400">
+      </div>
+      <div class="setting-item">
+        <label for="sidebarHeight">Sidebar Height (px)</label>
+        <input type="number" id="sidebarHeight" min="400" max="1200" value="600">
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h2>Capture</h2>
+      <div class="setting-item">
+        <label for="captureMode">Capture Mode</label>
+        <select id="captureMode">
+          <option value="fullscreen">Full screen (current default)</option>
+          <option value="region">Region (drag to select an area)</option>
+          <option value="window">Window (click a window to capture)</option>
+        </select>
+        <div class="input-hint">
+          What gets sent to detection when you press the hotkey. Region and
+          Window use the same crosshair UI as Cmd+Shift+4 / Cmd+Shift+4 then
+          Space. Press Esc to cancel mid-selection.
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h2>Detection</h2>
+      <div class="setting-item">
+        <label for="detectionBackend">Detection Mode</label>
+        <select id="detectionBackend">
+          <option value="auto">Automatic — Claude if key set, else local CLIP</option>
+          <option value="claude">Claude vision (cloud, requires API key)</option>
+          <option value="local">Local CLIP (offline, private, free)</option>
+        </select>
+        <div class="input-hint">
+          Claude gives rich descriptions ("navy wool blazer"). Local CLIP runs
+          entirely on your machine — free and private, but coarser (categories only).
+        </div>
+      </div>
+      <div class="setting-item">
+        <label for="anthropicKey">Anthropic API Key</label>
+        <input type="password" id="anthropicKey" placeholder="sk-ant-...">
+        <div class="input-hint">
+          Required for Claude mode. Ignored by Local CLIP mode. Get a key at
+          console.anthropic.com (or set the ANTHROPIC_API_KEY environment variable).
+        </div>
+      </div>
+      <div class="setting-item">
+        <label for="detectionModel">Claude Model</label>
+        <select id="detectionModel">
+          <option value="claude-haiku-4-5">Claude Haiku 4.5 (fast & cost-effective — default)</option>
+          <option value="claude-sonnet-4-6">Claude Sonnet 4.6 (balanced)</option>
+          <option value="claude-opus-4-8">Claude Opus 4.8 (most accurate)</option>
+        </select>
+        <div class="input-hint">
+          Used only by Claude mode. Haiku is ~5× cheaper than Opus with comparable
+          accuracy for clothing. Opus is most accurate for tricky cases.
+        </div>
+      </div>
+      <div class="setting-item">
+        <label for="localModel">Local CLIP Model (advanced)</label>
+        <input type="text" id="localModel" placeholder="ff13/fashion-clip (default)">
+        <div class="input-hint">
+          Hugging Face model id (or a local folder path) for offline detection.
+          Leave blank for the default, <b>ff13/fashion-clip</b> — a Fashion-CLIP
+          tuned for clothing. A custom model must ship a combined transformers.js
+          ONNX (onnx/model.onnx); changing it re-downloads on the next detection.
+        </div>
+      </div>
+      <div class="setting-item">
+        <label><input type="checkbox" id="localHierarchical"> Hierarchical local detection (color &amp; material)</label>
+        <div class="input-hint">
+          Two-stage Local CLIP: detect the garment, then its color and material
+          ("navy blue denim jacket"). Slightly slower; only affects Local CLIP mode.
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h2>Detection</h2>
+      <div class="setting-item">
+        <label for="sensitivity">Detection Sensitivity</label>
+        <input type="number" id="sensitivity" min="0" max="1" step="0.1" value="0.5">
+        <div class="input-hint">
+          Minimum confidence to show an item (0-1). Lower = more items shown.
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h2>Watch Mode</h2>
+      <div class="setting-item">
+        <label for="watchModeInterval">Capture Interval (seconds)</label>
+        <input type="number" id="watchModeInterval" min="5" max="120" value="15">
+        <div class="input-hint">
+          How often to capture during watch mode. Lower = more outfits caught
+          but more API calls / CPU.
+        </div>
+      </div>
+      <div class="setting-item">
+        <label for="watchModeMaxDuration">Auto-stop after (minutes)</label>
+        <input type="number" id="watchModeMaxDuration" min="5" max="360" value="120">
+        <div class="input-hint">
+          Watch mode automatically stops after this duration as a safety cap.
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h2>Shopping Links</h2>
+      <div class="setting-item">
+        <label for="amazonRegion">Amazon Region</label>
+        <select id="amazonRegion">
+          <option value="auto">Auto-detect (amazon.com)</option>
+          <option value="US">United States (amazon.com)</option>
+          <option value="IN">India (amazon.in)</option>
+          <option value="CA">Canada (amazon.ca)</option>
+          <option value="GB">United Kingdom (amazon.co.uk)</option>
+          <option value="DE">Germany (amazon.de)</option>
+          <option value="FR">France (amazon.fr)</option>
+          <option value="IT">Italy (amazon.it)</option>
+          <option value="ES">Spain (amazon.es)</option>
+          <option value="NL">Netherlands (amazon.nl)</option>
+          <option value="JP">Japan (amazon.co.jp)</option>
+          <option value="AU">Australia (amazon.com.au)</option>
+          <option value="BR">Brazil (amazon.com.br)</option>
+          <option value="MX">Mexico (amazon.com.mx)</option>
+          <option value="AE">UAE (amazon.ae)</option>
+          <option value="SG">Singapore (amazon.sg)</option>
+          <option value="SA">Saudi Arabia (amazon.sa)</option>
+          <option value="SE">Sweden (amazon.se)</option>
+          <option value="PL">Poland (amazon.pl)</option>
+          <option value="TR">Turkey (amazon.com.tr)</option>
+        </select>
+        <div class="input-hint" id="amazonRegionHint">
+          Which Amazon storefront shopping links open. Auto-detect uses your
+          system timezone (with locale as a fallback). Also sets the country for
+          real (SerpApi) products. Google Shopping &amp; eBay links are global.
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-group">
+      <h2>Real Products (SerpApi)</h2>
+      <div class="setting-item">
+        <label for="serpApiKey">SerpApi Key</label>
+        <input type="password" id="serpApiKey" placeholder="Your SerpApi private key">
+        <div class="input-hint">
+          Optional. With a key, detected items show real Google Shopping products
+          (image, price, store, buy link) instead of just search links. Free tier
+          is 100 searches/month — get one at serpapi.com (or set the SERPAPI_KEY
+          environment variable).
+        </div>
+      </div>
+      <div class="setting-item">
+        <label for="productProvider">Product Matching</label>
+        <select id="productProvider">
+          <option value="shopping">Search by text — Google Shopping (default)</option>
+          <option value="lens">Search by image — Google Lens</option>
+        </select>
+        <div class="input-hint">
+          Text matches the detected label ("navy denim jacket"). Image finds the
+          exact on-screen item via Google Lens — but it <b>uploads your capture</b>
+          to a temporary image host (auto-expires). Prefer Region/Window capture
+          for privacy; falls back to text if upload fails. (Image mode applies to
+          single detections, not Watch Mode.)
+        </div>
+      </div>
+    </div>
+
+    <div class="button-group">
+      <button class="btn-primary" id="saveBtn">Save Settings</button>
+      <button class="btn-secondary" id="resetBtn">Reset to Defaults</button>
+    </div>
+  </div>
+
+  <script src="settings.js"></script>
+</body>
+</html>
